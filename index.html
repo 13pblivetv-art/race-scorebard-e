@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  html, body { 
+    margin: 0; padding: 0; 
+    width: 1920px; height: 1080px; 
+    background: transparent !important; 
+    overflow: hidden; 
+    font-family: 'Arial Black', sans-serif; 
+  }
+  .canvas-wrapper { position: relative; width: 1920px; height: 1080px; }
+  .overlay-bar { 
+    position: absolute; top: 25px; left: 25px; 
+    display: inline-flex; align-items: flex-start; gap: 10px; 
+  }
+  .meta-section, .leaderboard-wrap { display: flex; gap: 6px; align-items: flex-start; }
+  .entry-container { display: flex; align-items: flex-start; }
+  
+  /* Red Label (1ST, 2ND, etc.) */
+  .label-box { 
+    background: #ff0000 !important; color: #ffffff !important; 
+    height: 42px; display: flex; align-items: center; justify-content: center; 
+    font-size: 14px; font-weight: 900; padding: 0 10px; 
+    border-radius: 4px 0 0 4px; border: 1px solid rgba(0,0,0,0.2); 
+    border-right: none; white-space: nowrap; 
+  }
+
+  .value-side-container { display: flex; flex-direction: column; align-items: center; min-width: fit-content; }
+
+  /* Main White Box */
+  .value-box { 
+    background: #ffffff !important; height: 42px; 
+    display: inline-flex; align-items: center; justify-content: center; 
+    padding: 0 12px; border-radius: 0 4px 4px 0; 
+    border: 1px solid rgba(0,0,0,0.2); min-width: 40px; width: fit-content; 
+    gap: 8px; /* Timing aur Name ke beech gap */
+  }
+
+  /* Timing Style (Black) */
+  .main-num { color: #000000 !important; font-size: 26px; font-weight: 900; line-height: 1; }
+
+  /* Name Style (Red) - Timing ke saath box mein */
+  .in-box-name { 
+    color: #ff0000 !important; font-size: 20px; font-weight: 900; 
+    text-transform: uppercase; border-left: 2px solid #ddd; padding-left: 8px;
+  }
+
+  .sub-meta-outside { 
+    font-size: 13px; font-weight: 900; color: #000000; margin-top: 2px; text-align: center; 
+    text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff; 
+    width: 100%; 
+  }
+</style>
+</head>
+<body>
+<div class="canvas-wrapper">
+  <div class="overlay-bar">
+    <div class="meta-section">
+      <div class="entry-container"><div class="label-box">SHIFT</div><div class="value-box"><span class="main-num" id="s-val">0</span></div></div>
+      <div class="entry-container"><div class="label-box">RACE</div><div class="value-box"><span class="main-num" id="r-val">0</span></div></div>
+    </div>
+    <div id="results" class="leaderboard-wrap"></div>
+    <div class="entry-container"><div class="label-box">PREV</div><div class="value-box"><span class="main-num" id="prev-time">--</span></div></div>
+  </div>
+</div>
+
+<script>
+function updateOverlay() {
+  const dataString = localStorage.getItem('raceData');
+  const metaString = localStorage.getItem('raceMeta');
+  const lastTime = localStorage.getItem('lastTime');
+  // Control Panel se Toggle status check karna
+  const showNames = localStorage.getItem('showNames') === "true";
+
+  const meta = JSON.parse(metaString || '{"s":0,"r":0}');
+  document.getElementById('s-val').innerText = meta.s;
+  document.getElementById('r-val').innerText = meta.r;
+  document.getElementById('prev-time').innerText = lastTime || "--";
+
+  const resultsDiv = document.getElementById('results');
+  if (!dataString || dataString === "[]") { resultsDiv.innerHTML = ""; return; }
+
+  const entries = JSON.parse(dataString);
+  const labels = ["1ST", "2ND", "3RD"];
+  let htmlContent = '';
+  
+  entries.slice(0, 3).forEach((item, index) => {
+    // Agar Toggle ON hai aur Name likha hai, toh hi span banega
+    const nameSpan = (showNames && item.name) ? `<span class="in-box-name">${item.name}</span>` : '';
+    
+    htmlContent += `
+      <div class="entry-container">
+        <div class="label-box">${labels[index]}</div>
+        <div class="value-side-container">
+          <div class="value-box">
+            <span class="main-num">${item.time}</span>
+            ${nameSpan}
+          </div>
+          <div class="sub-meta-outside">${item.s}-${item.r}</div>
+        </div>
+      </div>`;
+  });
+  if (resultsDiv.innerHTML !== htmlContent) resultsDiv.innerHTML = htmlContent;
+}
+
+setInterval(updateOverlay, 500);
+updateOverlay();
+</script>
+</body>
+</html>
